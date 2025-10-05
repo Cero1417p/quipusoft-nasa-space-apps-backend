@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: quipusoft-api
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --reload
+    pythonVersion: 3.10
