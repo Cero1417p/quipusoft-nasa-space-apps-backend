@@ -1,0 +1,60 @@
+# 🐍 Archivos de Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.so
+
+# 🧪 Entornos virtuales
+env/
+venv/
+ENV/
+.venv/
+
+# 📦 Dependencias y paquetes
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# 🔧 Configuración de herramientas
+*.log
+*.pot
+*.mo
+*.sqlite3
+*.db
+*.coverage
+.coverage.*
+.cache/
+.pytest_cache/
+.tox/
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+
+# 🧪 Jupyter Notebooks
+.ipynb_checkpoints
+
+# 📁 Archivos ocultos y de sistema
+.DS_Store
+Thumbs.db
+
+# 🔐 Archivos de entorno
+.env
+.env.*
+
+# 🧠 VS Code y otros editores
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# 🚀 Docker y CI/CD
+__docker/
+.dockerignore
+*.pid
+
+# 📦 Node (si usas frontend embebido)
+node_modules/
