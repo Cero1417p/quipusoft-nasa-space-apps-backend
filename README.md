@@ -34,9 +34,14 @@ Claro, merlin. Aquí tienes un simple y funcional para tu proyecto FastAPI, adap
    ```
 
 🚀 Ejecución local
+
+```
+uvicorn app.main:app --reload
+```
+
 Levanta el servidor con recarga automática:
 
 📑 Documentación interactiva
 Una vez iniciado el servidor, accede a:
-• Swagger UI: http://127.0.0.1:8000/docs
-• Redoc: http://127.0.0.1:8000/redoc
+. Swagger UI: http://127.0.0.1:8000/docs
+. Redoc: http://127.0.0.1:8000/redoc
