@@ -165,13 +165,35 @@ async def health_check():
             "service": "Weather API",
             "token": token_status,
             "endpoints": [
-                "/rain-prob",
-                "/rain-history",
-                "/health"
-            ]
+            "/rain-prob",
+            "/rain-history",
+            "/rain",
+            "/health"
+                ]
         }
     except Exception as e:
         return {
             "status": "unhealthy",
             "error": str(e)
         }
+    
+# ENDPOINT PARA LLUIVIA DE OPEN-METEO 
+@router.get("/rain")
+async def get_rain(
+    lat: float = Query(..., example=-7.16, ge=-90, le=90, description="Latitud"),
+    lon: float = Query(..., example=-78.52, ge=-180, le=180, description="Longitud"),
+    start: str = Query(..., example="2023-01-01", description="Fecha inicio YYYY-MM-DD"),
+    end: str = Query(..., example="2023-01-10", description="Fecha fin YYYY-MM-DD"),
+):
+    """
+    Devuelve serie de lluvia diaria (mm/día) entre dos fechas.
+    Intenta: Giovanni → NASA POWER → Open-Meteo (automáticamente).
+    """
+    try:
+        df = await giovanni_rain(lat, lon, start, end)
+        return df.to_dict(orient="records")
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"error": "Error obteniendo datos de lluvia", "message": str(e)}
+        )

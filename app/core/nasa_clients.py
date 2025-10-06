@@ -8,6 +8,7 @@ import aiohttp
 import pandas as pd
 from datetime import datetime as dt
 from app.core.edl_token import get_token
+from app.core.openmeteo_client import openmeteo_rain
 
 # -----------------------------------------------------------
 # Giovanni API - Con fallback automático a NASA POWER
@@ -17,25 +18,8 @@ GPM_DAILY = "GPM_3IMERGDL_06_precipitationCal"  # Dataset diario
 
 
 async def giovanni_rain(lat: float, lon: float, start: str, end: str) -> pd.DataFrame:
-    """
-    Descarga serie histórica de lluvia entre start y end (formato YYYY-MM-DD).
-    Devuelve DataFrame con columnas [time, rain] en mm/día.
-    
-    Intenta múltiples métodos automáticamente:
-    1. Giovanni API con token
-    2. NASA POWER (fallback automático, no requiere token)
-    
-    Args:
-        lat: Latitud (ej: -7.16)
-        lon: Longitud (ej: -78.52)
-        start: Fecha inicio YYYY-MM-DD
-        end: Fecha fin YYYY-MM-DD
-    
-    Returns:
-        pd.DataFrame con columnas [time, rain]
-    """
     print(f"[Giovanni] Solicitando datos para ({lat}, {lon}) desde {start} hasta {end}")
-    
+
     # Método 1: Intenta con Giovanni API
     try:
         print("[Giovanni] Intentando con Giovanni API...")
@@ -44,8 +28,8 @@ async def giovanni_rain(lat: float, lon: float, start: str, end: str) -> pd.Data
         return df
     except Exception as e:
         print(f"[Giovanni] ✗ Giovanni API falló: {str(e)[:100]}")
-    
-    # Método 2: Fallback automático a NASA POWER
+
+    # Método 2: Fallback a NASA POWER
     try:
         print("[Giovanni] → Usando NASA POWER como fallback...")
         df = await _nasa_power_fallback(lat, lon, start, end)
@@ -53,11 +37,19 @@ async def giovanni_rain(lat: float, lon: float, start: str, end: str) -> pd.Data
         return df
     except Exception as e:
         print(f"[Giovanni] ✗ NASA POWER también falló: {str(e)[:100]}")
+
+    # Método 3: Fallback final a Open-Meteo
+    try:
+        print("[Giovanni] → Usando Open-Meteo como fallback final...")
+        df = await openmeteo_rain(lat, lon, start, end)
+        print(f"[Giovanni] ✓ Éxito con Open-Meteo: {len(df)} registros")
+        return df
+    except Exception as e:
+        print(f"[Giovanni] ✗ Open-Meteo también falló: {str(e)[:100]}")
         raise Exception(
             f"No se pudieron obtener datos de precipitación.\n"
-            f"Giovanni error: {str(e)[:200]}"
+            f"Intentados: Giovanni, NASA POWER y Open-Meteo."
         )
-
 
 async def _giovanni_api_method(lat: float, lon: float, start: str, end: str) -> pd.DataFrame:
     """
